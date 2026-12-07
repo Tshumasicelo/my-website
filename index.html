@@ -587,19 +587,26 @@ select.input {
      3.7  a living hold: slow push-in, city lights, the mark breathes
      4.6  exit. Motion stays snappy; the extra time goes to the story.
    It always plays in full: no tap or key skips it.
+   Three layouts, one story:
+     phone (portrait)   the scenes stack top and bottom, the paper strip runs across;
+     tablet (portrait)  the same, full-bleed, with bigger type and a wider strip;
+     landscape          desktops, laptops, TVs and sideways phones: the scenes sit
+                        left and right and the paper strip runs top to bottom.
    ============================================================ */
 #splash { display: none; }
 .splash-on #splash {
-  --sp-ink: #14151b; --sp-orange: #ff4d1f; --sp-gap: 124px;
+  --sp-ink: #14151b; --sp-orange: #ff4d1f;
+  /* Half the paper strip: grows with the screen so bigger type always fits. */
+  --sp-gap: clamp(124px, calc(12vmin + 40px), 200px);
   display: block; position: fixed; inset: 0; z-index: 1000; overflow: hidden;
   background: #0d0e13;
   -webkit-tap-highlight-color: transparent;
 }
-/* A 9:16 stage, like a 1080x1920 video frame: full-bleed on phones, a
-   centred portrait card on wide screens instead of cropping the scenes. */
+/* Portrait: full-bleed up to 3:4 (every phone and tablet); only a squarish
+   portrait window gets a centred card. Landscape switches layout below. */
 .sp-stage {
   position: absolute; top: 0; bottom: 0; left: 0; right: 0; margin: 0 auto;
-  width: min(100%, 56.25vh); overflow: hidden; box-shadow: 0 0 80px rgba(0,0,0,.6);
+  width: min(100%, 75vh); overflow: hidden; box-shadow: 0 0 80px rgba(0,0,0,.6);
   background:
     radial-gradient(circle at 20% 30%, rgba(255,255,255,.55) 0 1px, transparent 1.5px) 0 0 / 9px 9px,
     radial-gradient(circle at 70% 60%, rgba(120,80,80,.07) 0 1px, transparent 1.5px) 0 0 / 13px 13px,
@@ -634,13 +641,13 @@ select.input {
            animation: spRipple 1.3s ease-out 2.75s infinite; }
 
 .sp-center { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%);
-             display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; color: var(--sp-ink); }
-.sp-logo { width: 60px; height: 60px; filter: drop-shadow(0 8px 16px rgba(91,75,255,.35));
+             display: flex; flex-direction: column; align-items: center; gap: clamp(9px, 1.3vmin, 16px); text-align: center; color: var(--sp-ink); }
+.sp-logo { width: clamp(60px, 9vmin, 104px); height: clamp(60px, 9vmin, 104px); filter: drop-shadow(0 8px 16px rgba(91,75,255,.35));
            animation: spPop .65s cubic-bezier(.3,1.6,.5,1) .45s both, spBreathe 1.8s ease-in-out 3.5s infinite; }
-.sp-word { display: flex; font-weight: 800; font-size: 23px; letter-spacing: .3em; margin-right: -.3em; line-height: 1; }
+.sp-word { display: flex; font-weight: 800; font-size: clamp(23px, 3.4vmin, 40px); letter-spacing: .3em; margin-right: -.3em; line-height: 1; }
 .sp-word span { display: inline-block; animation: spRise .5s cubic-bezier(.2,.9,.3,1.25) both;
                 animation-delay: calc(.8s + var(--i) * 65ms); }
-.sp-slogan { font-size: 19px; font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
+.sp-slogan { font-size: clamp(19px, 2.8vmin, 32px); font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
 .sp-line { display: block; animation: spRise .55s cubic-bezier(.2,.9,.3,1.15) both; }
 .sp-l1 { animation-delay: 1.75s; }
 .sp-l2 { animation-delay: 2.75s; }
@@ -656,7 +663,7 @@ select.input {
 .sp-strike .sp-draw:nth-child(2) { animation-delay: 2.45s; }
 .sp-grow .sp-draw:nth-child(1) { animation-delay: 3.2s; animation-duration: .5s; }
 .sp-grow .sp-draw:nth-child(2) { animation-delay: 3.65s; animation-duration: .3s; }
-.sp-scrib { position: absolute; width: 128px; height: auto; overflow: visible; pointer-events: none; }
+.sp-scrib { position: absolute; width: clamp(128px, 13vmin, 180px); height: auto; overflow: visible; pointer-events: none; }
 .sp-scrib .sp-draw { stroke-width: 6.5; animation-duration: .7s; }
 .sp-scrib-a { top: 4px; right: -10px; }
 .sp-scrib-b { bottom: 6px; left: -10px; transform: rotate(180deg); }
@@ -674,6 +681,10 @@ select.input {
 @keyframes spInBot   { from { transform: translateY(calc(100% + 30px)); } to { transform: none; } }
 @keyframes spOutTop  { to { transform: translateY(calc(-100% - 30px)); } }
 @keyframes spOutBot  { to { transform: translateY(calc(100% + 30px)); } }
+@keyframes spInLeft  { from { transform: translateX(calc(-100% - 30px)); } to { transform: none; } }
+@keyframes spInRight { from { transform: translateX(calc(100% + 30px)); } to { transform: none; } }
+@keyframes spOutLeft { to { transform: translateX(calc(-100% - 30px)); } }
+@keyframes spOutRight{ to { transform: translateX(calc(100% + 30px)); } }
 @keyframes spPush    { from { transform: scale(1); } to { transform: scale(1.1); } }
 @keyframes spRoad    { to { stroke-dashoffset: -18; } }
 @keyframes spFlicker { from { opacity: .3; } to { opacity: 1; } }
@@ -686,6 +697,32 @@ select.input {
 @keyframes spRise    { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes spLift    { to { transform: translateY(-50%) scale(1.06); opacity: 0; } }
 @keyframes spFade    { to { opacity: 0; } }
+
+/* Landscape — desktop, laptop, TV, tablet or phone on its side. The scenes
+   slam in from the left and right, the paper strip stands tall in the middle,
+   and on exit they tear apart sideways. Nothing is letterboxed. */
+@media (min-aspect-ratio: 1/1) {
+  .splash-on #splash { --sp-gap: clamp(170px, 15vw, 300px); }
+  .sp-stage { width: 100%; box-shadow: none; }
+  .sp-panel { top: 0; bottom: 0; height: auto; width: calc(50% - var(--sp-gap) + 40px); }
+  .sp-top { top: 0; left: -40px; right: auto; animation-name: spInLeft; }
+  .sp-bot { bottom: 0; right: -40px; left: auto; animation-name: spInRight; }
+  #splash.sp-out .sp-top { animation-name: spOutLeft; }
+  #splash.sp-out .sp-bot { animation-name: spOutRight; }
+  .sp-top .sp-view, .sp-bot .sp-view { top: 0; height: 100%; width: calc(100% - 40px); right: auto; }
+  .sp-top .sp-view { left: 40px; }
+  .sp-bot .sp-view { left: 0; }
+  /* The torn edges turn on end: the same paper, now running top to bottom. */
+  .sp-top .sp-tear, .sp-bot .sp-tear { top: -5vh; bottom: auto; width: 110vh; height: 26px; transform-origin: 0 0; }
+  .sp-top .sp-tear { left: calc(100% - 1px); transform: rotate(90deg) scaleY(-1); }
+  .sp-bot .sp-tear { left: 1px; transform: rotate(90deg); }
+  .sp-center { left: calc(50% - var(--sp-gap) + 24px); right: calc(50% - var(--sp-gap) + 24px); gap: clamp(9px, 1.6vmin, 20px); }
+  .sp-logo { width: clamp(60px, 11vmin, 124px); height: clamp(60px, 11vmin, 124px); }
+  .sp-word { font-size: clamp(23px, 4.2vmin, 48px); }
+  .sp-slogan { font-size: clamp(19px, 3.4vmin, 38px); }
+  .sp-scrib-a { top: 7%; right: calc(50% - var(--sp-gap) - 56px); }
+  .sp-scrib-b { bottom: 7%; left: calc(50% - var(--sp-gap) - 56px); }
+}
 
 /* Reduced motion: no movement — the finished frame, held for the same time, then a cut. */
 @media (prefers-reduced-motion: reduce) {
@@ -716,8 +753,8 @@ select.input {
   <div class="sp-panel sp-bot"><div class="sp-view"><svg class="sp-scene" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <defs><linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1d24"/><stop offset="1" stop-color="#0d0e13"/></linearGradient>
 <pattern id="spWin" width="7" height="9" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="2.4" height="3" fill="#e9e6df" opacity=".28"/></pattern></defs>
-<rect width="360" height="300" fill="url(#spSky)"/>
-<g stroke="#fff" stroke-opacity=".06"><path d="M0 60H360M0 120H360M0 180H360M0 240H360"/></g>
+<rect width="400" height="300" fill="url(#spSky)"/>
+<g stroke="#fff" stroke-opacity=".06"><path d="M0 60H400M0 120H400M0 180H400M0 240H400"/></g>
 <g class="sp-bar" style="--i:0"><rect x="6" y="254" width="26" height="46" fill="#24272f"/><rect x="6" y="254" width="26" height="46" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:1"><rect x="36" y="239" width="28" height="61" fill="#2b2f38"/><rect x="36" y="239" width="28" height="61" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:2"><rect x="68" y="242" width="26" height="58" fill="#272a32"/><rect x="68" y="242" width="26" height="58" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:3"><rect x="98" y="217" width="28" height="83" fill="#30343d"/><rect x="98" y="217" width="28" height="83" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:4"><rect x="130" y="222" width="26" height="78" fill="#2a2d35"/><rect x="130" y="222" width="26" height="78" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:5"><rect x="160" y="200" width="26" height="100" fill="#24272f"/><rect x="160" y="200" width="26" height="100" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:6"><rect x="190" y="208" width="28" height="92" fill="#2b2f38"/><rect x="190" y="208" width="28" height="92" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:7"><rect x="222" y="182" width="30" height="118" fill="#272a32"/><rect x="222" y="182" width="30" height="118" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:8"><rect x="256" y="195" width="30" height="105" fill="#30343d"/><rect x="256" y="195" width="30" height="105" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:9"><rect x="290" y="167" width="30" height="133" fill="#2a2d35"/><rect x="290" y="167" width="30" height="133" fill="url(#spWin)"/></g><g class="sp-bar" style="--i:10"><rect x="324" y="145" width="28" height="155" fill="#24272f"/><rect x="324" y="145" width="28" height="155" fill="url(#spWin)"/></g>
 <path class="sp-trend" pathLength="1" d="M19 240 L50 225 L81 228 L112 203 L143 208 L173 186 L204 194 L237 168 L271 181 L305 153 L338 131"/>
 <circle class="sp-ring" cx="338" cy="131" r="6"/><circle class="sp-dot" cx="338" cy="131" r="6"/>
@@ -741,9 +778,32 @@ select.input {
   var SHOW_MS = 4600, EXIT_MS = 640;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Frame the skyline for whatever screen this is. Its story is the trend line
+     climbing to the orange dot (338,131), so the dot must always be in shot:
+     phones keep the original framing; tall landscape panels anchor right, with
+     room for the dot's ripple; wide portrait panels drop the building bases
+     before they lose the dot. The slow push-in zooms toward the dot too. */
+  var sky = el.querySelector(".sp-bot .sp-scene");
+  var wide = window.matchMedia && matchMedia("(min-aspect-ratio: 1/1)");
+  var phone = window.matchMedia && matchMedia("(max-width: 599px) and (max-aspect-ratio: 1/1)");
+  var DOT_X = 338, DOT_Y = 131, DOT_TOP = 118, H = 300;
+  function fit() {
+    var box = sky && sky.parentNode, w = box && box.clientWidth, h = box && box.clientHeight;
+    if (!w || !h) return;
+    var W = wide && wide.matches ? 380 : 360, vx = 0, vy = 0, vw = W, vh = H;
+    if (w / h >= W / H) { vh = W * h / w; vy = Math.min(H - vh, DOT_TOP); }
+    else { vw = H * w / h; vx = W - vw; }
+    sky.setAttribute("viewBox", [vx, vy, vw, vh].map(function (n) { return Math.round(n * 10) / 10; }).join(" "));
+    sky.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    sky.style.transformOrigin = phone && phone.matches ? "" :
+      ((DOT_X - vx) / vw * 100).toFixed(1) + "% " + ((DOT_Y - vy) / vh * 100).toFixed(1) + "%";
+  }
+  fit();
+  window.addEventListener("resize", fit);
+
   setTimeout(function () {
     el.classList.add("sp-out");
-    setTimeout(function () { root.classList.remove("splash-on"); el.classList.remove("sp-out"); }, reduce ? 0 : EXIT_MS);
+    setTimeout(function () { root.classList.remove("splash-on"); el.classList.remove("sp-out"); window.removeEventListener("resize", fit); }, reduce ? 0 : EXIT_MS);
   }, SHOW_MS);
 })();
 </script>
@@ -1217,7 +1277,7 @@ const LEGACY_KEYS = ["aspects_balance", "aspects_history", "aspects_logs", "aspe
 
 /* Keep in step with version.json and CACHE_VERSION in sw.js
    (scripts/check-web-app.mjs fails the build when they differ). */
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.2.1";
 
 const CATS = [
   { k: "General",   e: "📦", c: "#8b93a7" },
